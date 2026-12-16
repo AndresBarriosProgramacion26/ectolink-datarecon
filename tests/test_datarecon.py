@@ -49,6 +49,19 @@ class Tests(unittest.TestCase):
         r=self.run_case('region,amount\n001,1\n','region,amount\n1,1\n')
         self.assertEqual(r['status'],'FAIL')
 
+    def test_composite_keys_preserve_literal_identifiers(self):
+        self.a.write_text('region,period,count\nNorth,1,8\nNorth,001,12\nSouth,1,4\n', encoding='utf-8')
+        self.b.write_text('region,period,count\nNorth,1,10\nNorth,001,10\nSouth,1,4\n', encoding='utf-8')
+        broad = reconcile(self.a, self.b, keys=['region'], metric='count')
+        self.assertEqual((broad['status'], broad['difference_count']), ('PASS', 0))
+        detailed = reconcile(self.a, self.b, keys=['region', 'period'], metric='count')
+        self.assertEqual((detailed['status'], detailed['difference_count']), ('FAIL', 2))
+        self.assertEqual(
+            [(d['key'], d['source']['sum_scaled_integer'], d['target']['sum_scaled_integer'])
+             for d in detailed['differences']],
+            [(['North', '001'], '12', '10'), (['North', '1'], '8', '10')],
+        )
+
     def test_header_only_and_empty_key(self):
         with self.assertRaises(ValueError): self.run_case('region,amount\n','region,amount\n')
         with self.assertRaises(ValueError): self.run_case('region,amount\n,1\n','region,amount\nA,1\n')
