@@ -1,5 +1,7 @@
 # EctoLink DataRecon
 
+[Run a reproducible fictional example](examples/QUICKSTART.md) · [Report a bug](https://github.com/kristianalbertyn-svg/ectolink-datarecon/issues/new/choose)
+
 A total can match while the underlying data is wrong. DataRecon compares grouped row counts and exact fixed-scale sums in two local UTF-8 CSV files. It detects missing groups and offsetting group differences, with literal composite keys and deterministic JSON output. No third-party runtime dependencies.
 
 **Release candidate 0.1.0rc1.** Python 3.10+ intended; acceptance completed on Linux and Windows with Python 3.13. Other Python versions and operating systems are not yet qualified.

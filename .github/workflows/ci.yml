@@ -1,0 +1,44 @@
+name: Regression checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '18 4 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: regression-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    if: github.repository == 'kristianalbertyn-svg/ectolink-datarecon' && github.event.repository.private == false
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+        python: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install and test in a fresh virtual environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv .ci-venv
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            PY=./.ci-venv/Scripts/python.exe
+          else
+            PY=./.ci-venv/bin/python
+          fi
+          "$PY" -m pip install --disable-pip-version-check --no-deps .
+          "$PY" -m pip check
+          "$PY" -I -m unittest discover -s tests -v
+          "$PY" -I examples/quickstart.py --development
