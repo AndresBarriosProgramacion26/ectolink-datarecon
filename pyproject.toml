@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools==82.0.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ectolink-datarecon"
+version = "0.1.0rc1"
+description = "Offline CSV partition count and exact fixed-scale sum reconciliation"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+
+[project.urls]
+Repository = "https://github.com/kristianalbertyn-svg/ectolink-datarecon"
+Issues = "https://github.com/kristianalbertyn-svg/ectolink-datarecon/issues"
+
+[project.scripts]
+ectolink-datarecon = "ectolink_datarecon:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
